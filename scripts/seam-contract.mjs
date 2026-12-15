@@ -236,6 +236,18 @@ export const PUBLIC_DATA_HOOKS = [
       'The desktop shell writes the marker and the layout package consumes it.',
     ),
   }),
+  publicDataHook({
+    attribute: 'menu-material',
+    selector: '[data-menu-material]',
+    required: false,
+    purpose: 'Keep searchable menu popovers on a single surface shell and leave nested search inputs borderless.',
+    evidence: dshSource(
+      '@deepseek-ai/dsh-client-ui-theme',
+      'lib/client.js',
+      'data-menu-material',
+      'DSH menu surfaces mark the outer translucent popover container with this attribute.',
+    ),
+  }),
 ]
 
 export const ALLOWED_DATA_HOOKS = [PLUGIN_ROOT_ATTRIBUTE, ...PLUGIN_OWNED_DATA_ATTRIBUTES, ...PUBLIC_DATA_HOOKS.map(({ attribute }) => attribute)]
@@ -300,6 +312,11 @@ export const PUBLIC_ARIA_ROLES = [
     role: 'search',
     purpose: 'Scope search fields whose wrapper supplies the field surface.',
     evidence: ariaStandard('Reviewed against the DSH shortcut reference search field.'),
+  },
+  {
+    role: 'searchbox',
+    purpose: 'Keep menu search inputs borderless inside searchable menu surfaces.',
+    evidence: ariaStandard('Reviewed against DSH searchable menu and model picker inputs.'),
   },
   {
     role: 'switch',
@@ -444,17 +461,17 @@ export const PUBLIC_SLOTS = [
   }),
   publicSlot({
     key: 'appearanceTab',
-    name: 'settings.plugins.tab',
+    name: 'settings.section',
     kind: null,
     scope: null,
     priority: null,
     required: false,
-    purpose: 'Add the per-client appearance preference to plugin settings.',
+    purpose: 'Add the per-client appearance preference as a Settings section.',
     evidence: dshSource(
-      '@deepseek-ai/dsh-client-ui-settings-plugins',
+      '@deepseek-ai/dsh-client-ui-settings-general',
       'lib/client.js',
-      'settings.plugins.tab',
-      'The plugins settings section declares and renders this list slot.',
+      'settings.section',
+      'The settings shell declares and renders this list slot across DSH 0.2.x and 0.3.0+.',
     ),
   }),
 ]

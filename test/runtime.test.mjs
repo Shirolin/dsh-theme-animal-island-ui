@@ -133,7 +133,7 @@ test('client factory registers and releases coordinated theme, style, and public
       assert.ok(slot, `unexpected slot registration: ${entry.key}`)
       assert.equal(entry.priority, slot.priority ?? undefined)
     }
-    const appearance = slots.registrations.find((entry) => entry.key === 'settings.plugins.tab').inject().appearance
+    const appearance = slots.registrations.find((entry) => entry.key === 'settings.section').inject().appearance
     assert.equal(appearance.getSnapshot().diffSyntax, 'warm')
     assert.equal(appearance.getSnapshot().decor, true)
     assert.equal(appearance.getSnapshot().grain, true)
@@ -336,7 +336,7 @@ test('legacy appearance payloads gain the new axes with defaults', () => {
       })
       context.slots = slots
       plugin.apply(context)
-      const appearance = slots.registrations.find((entry) => entry.key === 'settings.plugins.tab').inject().appearance
+      const appearance = slots.registrations.find((entry) => entry.key === 'settings.section').inject().appearance
 
       assert.deepEqual(appearance.getSnapshot(), {
         preset: 'island',
@@ -385,7 +385,7 @@ test('invalid appearance values fall back and an unavailable font layer stays tr
       })
       context.slots = slots
       plugin.apply(context)
-      const appearance = slots.registrations.find((entry) => entry.key === 'settings.plugins.tab').inject().appearance
+      const appearance = slots.registrations.find((entry) => entry.key === 'settings.section').inject().appearance
 
       assert.deepEqual(appearance.getSnapshot(), {
         preset: 'custom',

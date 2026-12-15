@@ -65,7 +65,15 @@ test('DSH runtime reader resolves packages, validates installs, and extracts CSS
     writeFile(join(sidebarRoot, 'lib', 'client.js'), ''),
     writeFile(join(frontendAssets, 'z.css'), '.z{}'),
     writeFile(join(frontendAssets, 'a.css'), '.a{}'),
-    writeFile(join(pluginRoot, 'lib', 'client.js'), 'const css$1 = ".one::before{content:\\"one\\"}";\nvar Plugin_css_default = ".two{}";'),
+    writeFile(
+      join(pluginRoot, 'lib', 'client.js'),
+      [
+        'const css$1 = ".one::before{content:\\"one\\"}";',
+        'var Plugin_css_default = ".two{}";',
+        '"src/client/Modern.module.css":{text:context=>`.three{content:"\\$ok"}`}',
+        '"src/client/WithAsset.module.css":{text:context=>`@supports (mask:url("")){.four{mask:url(`+context.asset(`a/b.png`)+`)}}`}',
+      ].join('\n'),
+    ),
     writeFile(join(sidebarRoot, 'package.json'), '{"name":"@deepseek-ai/dsh-client-ui-sidebar"}'),
   ])
 
@@ -78,7 +86,10 @@ test('DSH runtime reader resolves packages, validates installs, and extracts CSS
   assert.equal(isDshRuntime(dsh), true)
   assert.equal(await readDshFrontendCss(dsh), '.a{}\n.z{}')
   assert.equal(await readDshThemeBaseCss(dsh), ':root{--example: "theme"}')
-  assert.equal(await readDshBundleCss(dsh, '@example/plugin'), '.one::before{content:"one"}\n.two{}')
+  assert.equal(
+    await readDshBundleCss(dsh, '@example/plugin'),
+    '.one::before{content:"one"}\n.two{}\n.three{content:"$ok"}\n@supports (mask:url("")){.four{mask:url(about:blank)}}',
+  )
 
   await rm(sidebarRoot, { recursive: true })
   assert.equal(isDshRuntime(dsh), false)

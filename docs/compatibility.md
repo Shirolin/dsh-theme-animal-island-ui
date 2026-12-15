@@ -3,8 +3,8 @@
 ## 支持基线
 
 - **仓库测试基线**：DSH `0.1.5-rc.3`（`@deepseek-ai/dsh-client-ui-theme@0.1.5-rc.3` 及同版本 Sidebar / Conversation / Layout，React 18）。
-- **桌面客户端验证基线**：`0.2.2-rc.5`（内置于桌面端 `app.asar`）。它与 Web 端运行同一套前端应用与客户端插件契约；关于桌面端 profile 隔离、安装与夹具验证的细节见 [desktop.md](desktop.md)。
-- **支持区间**：桌面客户端 `>= 0.2.2 < 0.3`。跨 minor 升级通常不需要改皮肤（Token、Slot 与 `data-*` 接缝都稳定），需要核对的是夹具还原的 DOM 是否仍与真实运行时一致。
+- **桌面客户端验证基线**：`0.2.2-rc.5` / `0.3.0-rc.2`（内置于桌面端 `app.asar`）。它与 Web 端运行同一套前端应用与客户端插件契约；关于桌面端 profile 隔离、安装与夹具验证的细节见 [desktop.md](desktop.md)。
+- **支持区间**：桌面客户端 `>= 0.2.2`（同时兼容 `0.2.x` 与 `0.3.0`）。跨 minor 升级通常不需要改皮肤结构（Token、Slot 与 `data-*` 接缝都保持稳定），新增样式通过 CSS 增量兼容保持旧版惰性回退，需要核对的是夹具还原的 DOM 是否仍与真实运行时一致。
 
 DSH 仍处于 `0.x` 迭代阶段。本插件仅依赖已验证的公开接缝（Seam），在接缝变更时按下方降级矩阵回退。
 
@@ -37,7 +37,7 @@ DSH 仍处于 `0.x` 迭代阶段。本插件仅依赖已验证的公开接缝（
 - `ctx.slots.inject / register / spec`
 - `sidebar.brand.mark`、`sidebar.brand.name`
 - `conversation.hero.brand.mark`
-- `settings.plugins.tab`（插件自有的「动森外观」设置页入口）
+- `settings.section`（插件自有的「动森外观」设置页入口，兼容 `0.2.x` 与 `0.3.0+`）
 - `body[data-ds-dark-theme]`
 - DSH 公开的 `--dsw-*` 与 `--shiki-*` Token
 
@@ -69,7 +69,8 @@ Slot 仅用于公开组件注入；`data-slot` 仅在测试断言中用于定位
 | `#root` | Windows 标题栏三层表面：`body` 的 `sidebar-fill` 只供原生标题栏与窗口按钮区读取，`#root` 再把侧栏列、侧栏根与会话列表渐隐层统一到侧栏底色 | `#root` 为根容器；0.2.2 把面板 `nav` 移到侧栏滚动区内部，不再能用 `nav[aria-label]` 定位侧栏根，因此只在 `#root` 上恢复 token，不直接给滚动区画底色 |
 | `--dsh-windows-content-radius` | Windows 内容列左上角圆角：在 **frame 元素**上设为 `0px`，与 Web 端直角对齐 | Layout 插件公开变量；必须写在 `.frame` 元素上才能覆盖其自身声明 |
 | `--dsw-menu-surface-fill` | 桌面端新版菜单材质底色别名：映射到不透明的 `--dsw-specific-menu`，防止透出下方焦点环 | 仅在支持该变量的运行时生效，旧版自然忽略 |
-| `role="alert" / button / checkbox / dialog / group / listbox / menu / menuitem / menuitemradio / option / radio / search / switch / treeitem` | 控件、弹层、搜索框与树行的语义锚点；对话框内的 `<pre>`（插件更新日志、预设源码查看）保持对话框自身的文字色，不套深色代码岛排版 | 标准 ARIA 角色 |
+| `[data-menu-material]` | DSH 弹出菜单壳层标记：保持内部 `[role="menu"]` / `[role="listbox"]` 与非对话框内可搜索框（如 `searchbox`）无边框无焦点硬框，兼容 `0.2.x` 分组壳与 `0.3.0` `MenuSurface` / `SearchField` | `MenuSurface` 写出的稳定材质锚点 |
+| `role="alert" / button / checkbox / dialog / group / listbox / menu / menuitem / menuitemradio / option / radio / search / searchbox / switch / treeitem` | 控件、弹层、搜索框与树行的语义锚点；对话框内的 `<pre>`（插件更新日志、预设源码查看）与 `[role="dialog"] [role="listbox"]` 滚轮列保持原生布局与颜色，不套深色代码岛排版或外框 | 标准 ARIA 角色 |
 | `[role='treeitem'][aria-selected='true']` | 选中的会话行与搜索结果行：木牌底色、木纹与内嵌压边 | 树行选中态 ARIA 属性 |
 | `[aria-current='page']` | 侧栏面板行的当前选中项：木牌底色、木纹与内嵌压边 | 导航当前页 ARIA 属性 |
 | `[aria-pressed]`、`[aria-selected]`、`[aria-checked]`、`[aria-expanded]` | 按钮按压、列表选中、开关与展开状态 | 标准 ARIA 状态属性 |

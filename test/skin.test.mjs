@@ -821,3 +821,61 @@ test('code-island pre styling leaves paper-surface pre blocks alone', () => {
     assert.ok(compact.includes(`:not(${scope.replace(/\s+/g, '')}*)`), `${scope} pre blocks must keep DSH's own colour and metrics`)
   }
 })
+
+test('DSH 0.3.0 additive tokens keep distinct day/night values and readable hovercards', () => {
+  const lightCompat = ruleQuery.find((rule) => rule.selector === 'html[data-dsh-animal-island-skin]:root body')
+  const darkCompat = ruleQuery.find((rule) => rule.selector === 'html[data-dsh-animal-island-skin]:root body[data-ds-dark-theme]')
+  assert.ok(lightCompat, 'the 0.3.0 daylight compatibility token block is missing')
+  assert.ok(darkCompat, 'the 0.3.0 night compatibility token block is missing')
+
+  for (const token of [
+    '--dsw-specific-sidebar-glass-fill',
+    '--dsw-specific-sidebar-tint',
+    '--dsw-alias-card-fill',
+    '--dsw-alias-appearance-selected-border',
+    '--dsw-alias-hovercard-bg',
+    '--dsw-alias-tooltip-label',
+    '--dsw-alias-toast-action',
+    '--dsw-alias-trajectory-accent',
+    '--dsw-alias-chart-messages',
+  ]) {
+    assert.ok(lightCompat.declaration(token), `light 0.3.0 block missing ${token}`)
+    assert.ok(darkCompat.declaration(token), `dark 0.3.0 block missing ${token}`)
+  }
+
+  assert.notEqual(lightCompat.declaration('--dsw-specific-sidebar-glass-fill')?.value, darkCompat.declaration('--dsw-specific-sidebar-glass-fill')?.value)
+  assert.notEqual(lightCompat.declaration('--dsw-alias-label-on-color')?.value, darkCompat.declaration('--dsw-alias-label-on-color')?.value)
+  assert.ok(contrastRatio('#fffbe7', '#7f5a38') >= 4.5)
+  assert.ok(contrastRatio('#c2eb8d', '#7f5a38') >= 4.5)
+  assert.ok(contrastRatio('#ffd4d4', '#7f5a38') >= 4.5)
+  assert.ok(contrastRatio('#a9db69', '#594f42') >= 4.5)
+  assert.ok(contrastRatio('#ffb5b5', '#594f42') >= 4.5)
+  assert.ok(contrastRatio('#2a2118', '#67c8d4') >= 4.5)
+})
+
+test('searchable menus and dialog listboxes avoid inner frames and searchbox focus boxes', () => {
+  const innerList = ruleQuery.find(
+    (rule) =>
+      rule.selector.includes('[data-menu-material]:has(> :where([role="menu"], [role="listbox"]))') &&
+      rule.selector.includes('[role="dialog"] [role="listbox"]'),
+  )
+  const searchInput = ruleQuery.find(
+    (rule) => rule.selector.includes('[data-menu-material]:not([role="dialog"])') && rule.selector.includes('role="searchbox"'),
+  )
+
+  assert.ok(innerList, 'the searchable-menu inner list reset is missing')
+  assert.equal(innerList.declaration('border')?.value, '0')
+  assert.equal(innerList.declaration('border')?.important, true)
+  assert.equal(innerList.declaration('box-shadow')?.value, 'none')
+  assert.equal(innerList.declaration('box-shadow')?.important, true)
+
+  assert.ok(searchInput, 'the searchable-menu search input reset is missing')
+  assert.equal(searchInput.declaration('border')?.value, '0')
+  assert.equal(searchInput.declaration('outline')?.value, 'none')
+  assert.equal(searchInput.declaration('outline')?.important, true)
+  assert.equal(searchInput.declaration('box-shadow')?.value, 'none')
+  assert.equal(searchInput.declaration('box-shadow')?.important, true)
+
+  const sendBtn = ruleQuery.find((rule) => rule.selector.includes('[data-composer-card] :is(button, [role="button"])'))
+  assert.ok(sendBtn?.selector.includes(':not([data-menu-material] *)'), 'composer 3D button must exclude MenuSurface overlays')
+})

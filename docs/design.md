@@ -10,7 +10,7 @@
 
 1. **ThemeRuntime Token**：负责背景、表面、边框、文字、状态色、Sidebar 底色与 hover/active、按钮、链接、字体栈、阴影以及 Markdown / 行内代码 / 代码块 / Shiki 语法色；明暗模式切换（Light / Dark / System）由 DSH 自身解析。
 2. **自有 Skin CSS**：负责波点与星空画布、侧栏底部波浪、各组件（品牌、hero、button、input、composer、dialog、code）的作用域样式，以及内嵌的 Nunito Latin WOFF2 字体。根属性与 `<style>` 节点由 `ctx.effect()` 对称安装和清理。
-3. **公开 Slot**：保留 DSH 原生 `sidebar` 根组件及其工作区、设置、footer、事件和滚动行为，仅注入 `sidebar.brand.mark`、`sidebar.brand.name`、`conversation.hero.brand.mark` 与 `settings.plugins.tab`。
+3. **公开 Slot**：保留 DSH 原生 `sidebar` 根组件及其工作区、设置、footer、事件和滚动行为，仅注入 `sidebar.brand.mark`、`sidebar.brand.name`、`conversation.hero.brand.mark` 与 `settings.section`。
 
 ## Light 色板
 
@@ -79,7 +79,7 @@
 
 ### 外观设置与 Windows 外壳
 
-- **外观面板（`settings.plugins.tab`）**：控制 `--animal-canvas-veil`（纸白 `0.52` / 均衡 `0.40` / 海岛 `0.28`，滑杆 `0.15–0.60`；开启系统高对比 `prefers-contrast: more` 时强制 `0.52`）。同时提供浅色 Diff 语法配色（暖色 / DSH 原生）、插画装饰开关（`data-animal-decor`）、纸纹开关（`data-animal-grain`）与界面字体开关（`data-animal-font`，通过独立的 `dsh-theme-animal-island-ui:appearance` token 层切换拉丁字体，不改字号与代码字体）。所有偏好保存在本机 `localStorage`。
+- **外观面板（`settings.section`）**：控制 `--animal-canvas-veil`（纸白 `0.52` / 均衡 `0.40` / 海岛 `0.28`，滑杆 `0.15–0.60`；开启系统高对比 `prefers-contrast: more` 时强制 `0.52`）。同时提供浅色 Diff 语法配色（暖色 / DSH 原生）、插画装饰开关（`data-animal-decor`）、纸纹开关（`data-animal-grain`）与界面字体开关（`data-animal-font`，通过独立的 `dsh-theme-animal-island-ui:appearance` token 层切换拉丁字体，不改字号与代码字体）。所有偏好保存在本机 `localStorage`。
 - **Windows 桌面外壳适配**：Windows 下 DSH 的 `AppFrame` 默认涂满不透明 `sidebar-fill` 并带 `16px` 内容左上圆角。主题在 `html[data-windows-titlebar]` 下将 frame 清为透明、在 frame 元素上将 `--dsh-windows-content-radius` 设为 `0px`，并通过 `body`（上报给原生 `titleBarOverlay`）、`#root` 与侧栏根节点维持「标题栏 / 侧栏 / 画布」三层表面区分（详见 [web-vs-desktop.md](web-vs-desktop.md)）。
 
 ## 样式边界

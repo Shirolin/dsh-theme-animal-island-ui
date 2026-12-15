@@ -135,6 +135,95 @@ html[data-dsh-animal-island-skin] body[data-ds-dark-theme] {
   background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
 }
 
+/* DSH 0.3.0+ additive compatibility tokens (inert on 0.2.x).
+   Higher specificity beats macOS vibrancy `html[data-platform='darwin'] body...`
+   while customizing daylight warm cream/mint and night-island palettes separately. */
+html[data-dsh-animal-island-skin]:root body {
+  --dsw-specific-sidebar-glass-fill: rgba(255, 251, 231, 0.76);
+  --dsw-specific-sidebar-glass-hover: rgba(240, 226, 200, 0.88);
+  --dsw-specific-sidebar-glass-collapsed-fill: transparent;
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--dsw-alias-interactive-bg-hover);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 72%, transparent);
+  --dsw-specific-sidebar-wash-top: rgba(143, 202, 165, 0.12);
+  --dsw-specific-sidebar-wash-bottom: rgba(229, 201, 155, 0.14);
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+  --dsw-specific-sidebar-right-flash: var(--dsw-alias-brand-primary);
+  --dsw-alias-card-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-card-fill-hover: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-card-tile-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 75%, transparent);
+  --dsw-alias-appearance-selected-border: var(--dsw-alias-state-business-primary);
+  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-layer-2));
+  --dsw-alias-border-selected: var(--dsw-alias-state-business-primary);
+  --dsw-specific-guide-hero: #c4b89e;
+  --dsw-specific-file-upload-track: color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
+  --dsw-alias-hovercard-bg: var(--dsw-alias-tooltip-bg);
+  --dsw-alias-hovercard-label-primary: #fffbe7;
+  --dsw-alias-hovercard-label-secondary: rgba(255, 251, 231, 0.82);
+  --dsw-alias-hovercard-label-tertiary: rgba(255, 251, 231, 0.66);
+  --dsw-alias-hovercard-state-done: #c2eb8d;
+  --dsw-alias-hovercard-state-error: #ffd4d4;
+  --dsw-alias-tooltip-label: #fffbe7;
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), #fffbe7 18%);
+  --dsw-alias-toast-label: #fffbe7;
+  --dsw-alias-toast-action: #cfe3ff;
+  --dsw-alias-menu-group-header-fill: var(--dsw-specific-menu);
+  --dsw-alias-menu-icon: var(--dsw-alias-label-secondary);
+  --dsw-alias-switch-thumb: #fffaf0;
+  --dsw-alias-state-done-primary: #48741d;
+  --dsw-alias-state-idle-primary: #c4b89e;
+  --dsw-alias-label-on-color: #fffbe7;
+  --dsw-alias-bg-document-preview: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-label-document-preview: var(--dsw-alias-label-secondary);
+  --dsw-alias-trajectory-accent: var(--dsw-alias-state-business-primary);
+  --dsw-alias-chart-messages: var(--dsw-alias-brand-primary);
+  --dsw-alias-chart-tools: #e89c4a;
+  --dsw-alias-chart-system: #a2b0e7;
+}
+
+html[data-dsh-animal-island-skin]:root body[data-ds-dark-theme] {
+  --dsw-specific-sidebar-glass-fill: rgba(255, 247, 222, 0.12);
+  --dsw-specific-sidebar-glass-hover: rgba(255, 247, 222, 0.2);
+  --dsw-specific-sidebar-glass-collapsed-fill: var(--dsw-specific-sidebar-glass-fill);
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--dsw-specific-sidebar-glass-hover);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent);
+  --dsw-specific-sidebar-wash-top: rgba(97, 217, 203, 0.08);
+  --dsw-specific-sidebar-wash-bottom: rgba(107, 74, 44, 0.14);
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+  --dsw-specific-sidebar-right-flash: var(--dsw-alias-brand-primary);
+  --dsw-alias-card-fill: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-card-fill-hover: var(--dsw-alias-button-floating-hover);
+  --dsw-alias-card-tile-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent);
+  --dsw-alias-appearance-selected-border: var(--dsw-alias-state-business-primary);
+  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-1));
+  --dsw-alias-border-selected: var(--dsw-alias-state-business-primary);
+  --dsw-specific-guide-hero: #6b5a46;
+  --dsw-specific-file-upload-track: color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
+  --dsw-alias-hovercard-bg: var(--dsw-alias-tooltip-bg);
+  --dsw-alias-hovercard-label-primary: #fffbe7;
+  --dsw-alias-hovercard-label-secondary: rgba(255, 251, 231, 0.82);
+  --dsw-alias-hovercard-label-tertiary: rgba(255, 251, 231, 0.66);
+  --dsw-alias-hovercard-state-done: var(--dsw-alias-state-success-primary);
+  --dsw-alias-hovercard-state-error: #ffb5b5;
+  --dsw-alias-tooltip-label: #fffbe7;
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), #fffbe7 18%);
+  --dsw-alias-toast-label: #fffbe7;
+  --dsw-alias-toast-action: #cfe3ff;
+  --dsw-alias-menu-group-header-fill: var(--dsw-specific-menu);
+  --dsw-alias-menu-icon: var(--dsw-alias-label-secondary);
+  --dsw-alias-switch-thumb: #ead9bd;
+  --dsw-alias-state-done-primary: #a9db69;
+  --dsw-alias-state-idle-primary: #725f48;
+  --dsw-alias-label-on-color: #2a2118;
+  --dsw-alias-bg-document-preview: var(--dsw-alias-bg-base);
+  --dsw-alias-label-document-preview: var(--dsw-alias-label-secondary);
+  --dsw-alias-trajectory-accent: var(--dsw-alias-brand-primary);
+  --dsw-alias-chart-messages: var(--dsw-alias-brand-primary);
+  --dsw-alias-chart-tools: #f0a870;
+  --dsw-alias-chart-system: #9ab0e6;
+}
+
 /* Appearance preferences owned by the skin. These are plugin-owned root
    attributes, not DSH seams, and each rule only removes a decorative layer or
    swaps a font stack — never geometry, spacing or DSH-owned state. */
@@ -560,7 +649,7 @@ html[data-dsh-animal-island-skin]
     [role="menuitemradio"]
   ):not([role="option"]):not(:has(svg)):not(:has(img)):not(:has(video)):not(:has(canvas)):not([role="menu"] *):not([role="listbox"] *):not(
     [data-trigger-menu] *
-  ) {
+  ):not([data-menu-material] *) {
   min-height: 36px;
   padding-inline: 18px;
   border: 2px solid var(--animal-border);
@@ -586,7 +675,7 @@ html[data-dsh-animal-island-skin]
     [role="menuitemradio"]
   ):not([role="option"]):not(:has(svg)):not(:has(img)):not(:has(video)):not(:has(canvas)):not([role="menu"] *):not([role="listbox"] *):not(
     [data-trigger-menu] *
-  ):not(:disabled):hover {
+  ):not([data-menu-material] *):not(:disabled):hover {
   border-color: var(--animal-mint);
   color: var(--animal-mint-deep);
   transform: translateY(-1px);
@@ -601,7 +690,7 @@ html[data-dsh-animal-island-skin]
     [role="menuitemradio"]
   ):not([role="option"]):not(:has(svg)):not(:has(img)):not(:has(video)):not(:has(canvas)):not([role="menu"] *):not([role="listbox"] *):not(
     [data-trigger-menu] *
-  ):not(:disabled):active {
+  ):not([data-menu-material] *):not(:disabled):active {
   transform: translateY(2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
@@ -848,6 +937,29 @@ html[data-dsh-animal-island-skin] [role="dialog"] nav :where(button, [role="butt
    card treatment on them only made popovers repeat the composer's colour. */
 html[data-dsh-animal-island-skin] body {
   --dsw-menu-surface-fill: var(--dsw-specific-menu) !important;
+}
+
+/* Searchable menus (0.2.x `[role="group"]` model picker and 0.3.0+ `MenuSurface`
+   workspace/model/command pickers) nest `[role="menu"]` or `[role="listbox"]`
+   inside `[data-menu-material]`, and `ClockPicker` nests `[role="listbox"]`
+   inside `[role="dialog"]`. Keep inner lists unframed and searchbox inputs
+   borderless/transparent so 0.3.0 SearchField and 0.2.x inputs keep DSH's
+   single popover shell without double borders or inner focus boxes. */
+html[data-dsh-animal-island-skin] [data-menu-material]:has(> :where([role="menu"], [role="listbox"])) > :where([role="menu"], [role="listbox"]),
+html[data-dsh-animal-island-skin] [role="dialog"] [role="listbox"] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-dsh-animal-island-skin] [data-menu-material]:not([role="dialog"]) :where(input[role="searchbox"], input:not([type="checkbox"]):not([type="radio"])) {
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--animal-ink);
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 html[data-dsh-animal-island-skin] [data-composer-card],
@@ -1930,9 +2042,9 @@ html[data-dsh-animal-island-skin] body[data-ds-dark-theme] ::selection {
   background: rgba(97, 217, 203, 0.3);
 }
 
-/* Settings → Plugins → 动森外观. A public `settings.plugins.tab` entry; the card
-   only draws its own internals. Presets map to the same veil the CSS variable
-   already drives, so the control and the canvas can never disagree. */
+/* Settings → 动森外观. A public `settings.section` entry; the card only draws its
+   own internals. Presets map to the same veil the CSS variable already drives,
+   so the control and the canvas can never disagree. */
 html[data-dsh-animal-island-skin] .animal-island-appearance {
   display: flex;
   flex-direction: column;
