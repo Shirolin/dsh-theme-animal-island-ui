@@ -12,7 +12,7 @@
 
 ## 统一策略
 
-主题只保留**一个**平台分支：`html[data-windows-titlebar]` 下的 parity block（清 frame 背景 + 把外壳自带的 16px 内容圆角压成 0）。除此之外，所有颜色、圆角、间距、字体和组件规则都走同一套共享 CSS，web 与 desktop 不各写一份。
+主题只保留**一个**平台分支：`html[data-windows-titlebar]` 下的 parity block（清 frame 背景 + 保留 `16px` 内容圆角并补齐凹角外缘 + 统一顶栏/按钮/侧栏实色）。除此之外，所有颜色、圆角、间距、字体和组件规则都走同一套共享 CSS，web 与 desktop 不各写一份。
 
 能统一的部分尽量统一；不能统一的只有 DSH/Electron 自己拥有的 chrome：
 
@@ -26,14 +26,14 @@
 | 面 | DSH 的 Windows 行为（0.2.2-rc.5） | 主题状态 | 备注 |
 | --- | --- | --- | --- |
 | 整窗外壳 AppFrame | `[data-windows-titlebar] .frame` 用**不透明**的 `--dsw-specific-sidebar-fill` 铺满整窗；macOS 给同一个 frame 的是 `background: 0 0`，浏览器没有这层 | **已修（0.3.10）**：`html[data-windows-titlebar] #root > div > div { background: transparent !important }` | 官方讨论 [#9490](https://github.com/deepseek-ai/deepseek-harness/discussions/9490)；回归测试见 [skin.test.mjs](../test/skin.test.mjs) |
-| 标题栏条（40px） | 由 Desktop 主进程的 **native `titleBarOverlay`** 绘制（`height:40`，颜色由 renderer 的 `windowsAppearance` IPC 读取 `<body>` 的 sidebar-fill 后更新），不是 frame 的 CSS 背景 | **亮暗都保持三层**：亮色把 `<body>` 上报色设为薄荷 `#e7efe5`，再在 `#root` 内恢复奶油 sidebar token；暗色把 `<body>` 上报色设为 `#1f3034`，`#root` 内恢复 `#303444`。侧栏列、侧栏根与会话列表渐隐层都从 `#root` 继承同一个 token；不改侧栏几何 | 亮色标题栏/窗口按钮区实测约 `(231,239,229)`，侧栏约 `(247,246,240)`，主内容约 `(193,224,201)`；暗色 caption `#1f3034` / 侧栏 `#303444` / 画布夜棕色。原生 overlay 本体仍不能直接写 CSS |
+| 标题栏条（40px） | DSH `0.3.0` 通过 `AppFrame::before`（位于 `#root` 内）绘制 40px 顶栏，而右上角原生三按钮（`titleBarOverlay`）通过 `windowsAppearance` IPC 读取 `<body>` 的 `--dsw-specific-sidebar-fill` | **L 型一体无缝外壳**：不在 `#root` 上覆写不同颜色，统一在 `<body>` 设置不透明实色——暗色 `#303444`、亮色 `#f5f2e6`，让顶栏主体、右上角三按钮、左侧栏与滚动渐隐层完全同色 | 消除顶栏与右上角原生按钮的色差；原生 overlay 本体仍不能直接写 CSS |
 | 侧栏 logoRow / 品牌 | `logoRow` 高 40px；`brandIdentity` 下移 1px；`brandMark` 右移 1px；`brandName` 字重 400；未折叠时 `brand` 左内边距 4px | **已覆盖**：logoRow 长到 80px，品牌是 216×60 的渡岛船票；主题清零 Windows 的 4px 左内边距，让票根贴住纸面；夹具见 [desktop.md](desktop.md) | 若 DSH 再次改品牌盒高度或 padding，先跑 `sidebar-masthead` 夹具，不要凭截图调数值 |
 | 折叠侧栏 | Windows 直接去掉 56px rail：`logoRow` 高 0、`panelList/regionArea/footArea` 隐藏、`toggle` 与 `newSession` 固定在标题栏左侧 12px/48px | 主题没有依赖 rail 的规则，品牌 slot 由 DSH 隐藏 | 折叠态的 28px 固定按钮只继承主题的字体过渡/focus 环，不会被 3D 按钮规则命中 |
 | 标题绶带文字 | 0.2.x 的当前 crumb 是 `<span class="crumbCurrent">`，自己声明 `color: var(--dsw-alias-label-primary)`；主题的 nav 继承色赢不过它 | **已修（0.3.13）**：`nav :where(span)` 显式奶油色，深色给米色 | 这是版本差异在 Windows 上先暴露；web 旧版 crumb 没有显式 color |
-| 内容列左上角 | `--dsh-windows-content-radius: 16px`，只有内容列左上角是圆角，其余列与分隔线保持直角 | **已统一（0.3.16）**：在 **frame 元素**上设 `--dsh-windows-content-radius: 0px`，去掉外壳自带圆角，与 web 的直角一致 | 变量必须写在 frame 上：DSH 的 `[data-windows-titlebar] .frame` 自己声明了 `16px`，写在 `<html>` 上会被覆盖（0.3.12–0.3.15 就是这样失效的） |
+| 内容列左上角 | `--dsh-windows-content-radius: 16px`，只有内容列左上角是圆角，其余列与分隔线保持直角 | **保留 `16px` 窗框圆角**：在 frame 元素上保持 `--dsh-windows-content-radius: 16px`，并用 `frame::after` 的 `16×16` 径向渐变补齐透明 frame 下的凹角外缘，使 L 型外壳无缝贴合主画布弧线 | 既透出底层画布插画，又避免圆角外缘露底 |
 | 右侧面板全屏 | `max-width: calc(100vw - var(--dsh-windows-sidebar-width))`，dock pane 左上角用同一 16px 圆角 | 圆角已由上面的 0px 统一；`max-width` 是 DSH 几何 | 打开全屏右栏时需再验一次，当前低风险 |
 | Dock 浮动面板 | `--dsh-dockkit-float-top` 在 Windows 上要加 caption 高度 | 主题的菜单/弹层不是 dockkit float | 不需要处理 |
-| 窗口按钮区 | 原生 caption 按钮在标题栏右侧，叠在 `titleBarOverlay` 上 | **背景已间接统一**：亮色 `#e7efe5`、暗色 `#1f3034`；hover/close 状态仍由 Windows 绘制 | 不要试图用 CSS 盖/改这一层；只通过 sidebar-fill 上报色影响背景 |
+| 窗口按钮区 | 原生 caption 按钮在标题栏右侧，叠在 `titleBarOverlay` 上 | **背景已与顶栏/侧栏统一**：亮色 `#f5f2e6`、暗色 `#303444`；hover/close 状态仍由 Windows 绘制 | 不要试图用 CSS 盖/改这一层；只通过 `body` 上的 sidebar-fill 上报色与顶栏同色 |
 
 ## macOS 差异（仅登记，不在 Windows 范围）
 

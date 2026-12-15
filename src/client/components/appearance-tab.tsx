@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { APPEARANCE_DEFAULTS, APPEARANCE_PRESETS, type AppearancePreset, type AppearanceStore } from '../appearance.ts'
+import {
+  APPEARANCE_DEFAULTS,
+  APPEARANCE_INTENSITY_PRESETS,
+  APPEARANCE_PRESETS,
+  type AppearancePreset,
+  type AppearanceStore,
+  intensityToVeil,
+  veilToIntensity,
+} from '../appearance.ts'
 
 type NamedPreset = Exclude<AppearancePreset, 'custom'>
 
@@ -18,17 +26,18 @@ export interface AppearanceTabProps {
 export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Element {
   const { getSnapshot, set, subscribe, reset } = appearance
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  const [draftVeil, setDraftVeil] = useState(state.veil)
-  const draftRef = useRef(state.veil)
+  const committedIntensity = veilToIntensity(state.veil)
+  const [draftIntensity, setDraftIntensity] = useState(committedIntensity)
+  const draftRef = useRef(committedIntensity)
   const draftDirty = useRef(false)
   const latestSet = useRef(set)
   const commitFrame = useRef<number | null>(null)
-  const sliderProgress = ((draftVeil - APPEARANCE_DEFAULTS.min) / (APPEARANCE_DEFAULTS.max - APPEARANCE_DEFAULTS.min)) * 100
+  const draftVeil = draftIntensity === committedIntensity ? state.veil : intensityToVeil(draftIntensity)
   const panelStyle = {
     '--animal-appearance-draft': String(draftVeil),
   } as CSSProperties
   const sliderStyle = {
-    '--animal-slider-progress': `${sliderProgress}%`,
+    '--animal-slider-progress': `${draftIntensity}%`,
   } as CSSProperties
 
   const cancelPendingCommit = () => {
@@ -40,7 +49,7 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
   const flushDraft = () => {
     if (!draftDirty.current) return
     draftDirty.current = false
-    latestSet.current({ preset: 'custom', veil: draftRef.current })
+    latestSet.current({ preset: 'custom', veil: intensityToVeil(draftRef.current) })
   }
 
   const scheduleCommit = () => {
@@ -57,8 +66,9 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
 
   useEffect(() => {
     if (draftDirty.current) return
-    draftRef.current = state.veil
-    setDraftVeil(state.veil)
+    const nextIntensity = veilToIntensity(state.veil)
+    draftRef.current = nextIntensity
+    setDraftIntensity(nextIntensity)
   }, [state.veil])
 
   useEffect(
@@ -69,48 +79,59 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
       }
       if (!draftDirty.current) return
       draftDirty.current = false
-      latestSet.current({ preset: 'custom', veil: draftRef.current })
+      latestSet.current({ preset: 'custom', veil: intensityToVeil(draftRef.current) })
     },
     [],
   )
 
-  const updateVeil = (veil: number) => {
-    draftRef.current = veil
+  const updateIntensity = (intensity: number) => {
+    draftRef.current = intensity
     draftDirty.current = true
-    setDraftVeil(veil)
+    setDraftIntensity(intensity)
   }
 
   const applyPreset = (preset: NamedPreset) => {
     const veil = APPEARANCE_PRESETS[preset]
+    const intensity = APPEARANCE_INTENSITY_PRESETS[preset]
     cancelPendingCommit()
     draftDirty.current = false
-    draftRef.current = veil
-    setDraftVeil(veil)
+    draftRef.current = intensity
+    setDraftIntensity(intensity)
     set({ preset, veil })
   }
 
   const resetAll = () => {
+    const intensity = veilToIntensity(APPEARANCE_DEFAULTS.veil)
     cancelPendingCommit()
     draftDirty.current = false
-    draftRef.current = APPEARANCE_DEFAULTS.veil
-    setDraftVeil(APPEARANCE_DEFAULTS.veil)
+    draftRef.current = intensity
+    setDraftIntensity(intensity)
     reset()
   }
 
   return (
     <section className="animal-island-appearance" style={panelStyle}>
       <h3>动森外观</h3>
-      <p>画布上那层奶油「纸面」的透明度。越低越绿、越像游戏；越高越纸白、越好读。</p>
+      <p>调整画布的「海岛浓度」。越低越素净纸白、越好读；越高越绿意/星夜浓郁、越像游戏。</p>
 
       {/* Settings itself is an opaque paper card, so the canvas behind it is hidden
-          while this tab is open. This swatch mirrors the real canvas (same green
-          dotted ground, same cream veil) so the slider shows its effect instantly. */}
-      <div className="animal-island-appearance__preview" role="img" aria-label={`纸面透明度预览，当前 ${draftVeil.toFixed(2)}`}>
+          while this tab is open. This miniature workspace mirrors the real canvas
+          (exact same ground, decor layers, and two-layer veil composite) with a
+          user bubble, canvas body text, and composer pill so readability and
+          atmosphere match the live UI 1:1. */}
+      <div className="animal-island-appearance__preview" role="img" aria-label={`海岛浓度预览，当前 ${draftIntensity}%`}>
         <div className="animal-island-appearance__preview-sheet">
-          <strong>动森岛</strong>
-          <span>今天的岛也是绿油油的。</span>
+          <div className="animal-island-appearance__preview-bubble">今天小岛天气真好</div>
+          <div className="animal-island-appearance__preview-reply">
+            <strong>动森岛</strong>
+            <span>正文直接落在画布上，可直观对比背景透出与阅读清晰度。</span>
+          </div>
+          <div className="animal-island-appearance__preview-composer" aria-hidden="true">
+            <span>输入消息…</span>
+            <i className="animal-island-appearance__preview-send" />
+          </div>
         </div>
-        <small className="animal-island-appearance__preview-tag">画布预览</small>
+        <small className="animal-island-appearance__preview-tag">画布预览 · {draftIntensity}%</small>
       </div>
 
       <fieldset className="animal-island-appearance__presets" aria-label="外观预设">
@@ -118,12 +139,12 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
           <button
             key={preset}
             type="button"
-            aria-pressed={draftVeil === state.veil && state.preset === preset}
+            aria-pressed={draftIntensity === committedIntensity && state.preset === preset}
             className="animal-island-appearance__preset"
             onClick={() => applyPreset(preset)}
           >
             {PRESET_LABELS[preset]}
-            <small>{APPEARANCE_PRESETS[preset].toFixed(2)}</small>
+            <small>{APPEARANCE_INTENSITY_PRESETS[preset]}%</small>
           </button>
         ))}
       </fieldset>
@@ -131,15 +152,15 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
       <div className="animal-island-appearance__custom">
         <label className="animal-island-appearance__slider">
           <span className="animal-island-appearance__slider-title">自定义</span>
-          <output className="animal-island-appearance__slider-value">{draftVeil.toFixed(2)}</output>
+          <output className="animal-island-appearance__slider-value">{draftIntensity}%</output>
           <input
             type="range"
-            min={APPEARANCE_DEFAULTS.min}
-            max={APPEARANCE_DEFAULTS.max}
-            step={0.01}
-            value={draftVeil}
+            min={0}
+            max={100}
+            step={1}
+            value={draftIntensity}
             style={sliderStyle}
-            onChange={(event) => updateVeil(Number(event.target.value))}
+            onChange={(event) => updateIntensity(Number(event.target.value))}
             onPointerUp={scheduleCommit}
             onPointerCancel={scheduleCommit}
             onLostPointerCapture={scheduleCommit}
@@ -147,7 +168,7 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
             onBlur={scheduleCommit}
           />
         </label>
-        <span className="animal-island-appearance__custom-hint">拖动微调纸面浓度</span>
+        <span className="animal-island-appearance__custom-hint">拖动微调海岛浓度</span>
       </div>
 
       <fieldset className="animal-island-appearance__diff" aria-label="diff 语法配色">
@@ -242,7 +263,7 @@ export function AppearanceTab({ appearance }: AppearanceTabProps): React.JSX.Ele
             </span>
             <span className="animal-island-appearance__reset-copy">
               <span>全部恢复默认</span>
-              <small>均衡 0.40</small>
+              <small>均衡 {APPEARANCE_INTENSITY_PRESETS.balanced}%</small>
             </span>
           </button>
         </div>

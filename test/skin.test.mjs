@@ -125,70 +125,65 @@ test('composer focus ring colors the speech-bubble tail', () => {
   assert.equal(rule.declaration('border-bottom-color')?.value, 'var(--animal-mint-deep)')
 })
 
-test('windows shell frame is transparent and its content corner is flattened', () => {
+test('windows shell frame stays transparent with a 16px framed content corner', () => {
   // DSH's Windows AppFrame paints `--dsw-specific-sidebar-fill` over the whole
-  // window and rounds the content's top-left corner; macOS/web do neither.
-  // Without this shim the veil composites over the opaque sidebar fill and the
-  // slider looks dead only on desktop, and the shell corner shows as a stray
-  // 16px curve against the themed canvas.
-  const frame = ruleQuery.find((candidate) => candidate.selector.includes('[data-windows-titlebar] #root > div > div'))
+  // window and rounds the content's top-left corner to 16px. Keeping the frame
+  // transparent lets body artwork show through the content veil, while ::after
+  // fills the 16px concave outer wedge with `--dsw-specific-sidebar-fill`.
+  const frame = ruleQuery.find((candidate) => candidate.selector === 'html[data-windows-titlebar] #root > div > div')
+  const wedge = ruleQuery.find((candidate) => candidate.selector === 'html[data-windows-titlebar] #root > div > div::after')
   assert.ok(frame, 'the Windows shell frame workaround is missing')
   assert.equal(frame.declaration('background')?.value, 'transparent')
   assert.equal(frame.declaration('background')?.important, true)
-  // DSH sets the token on `.frame` itself, so it must be overridden there too;
-  // setting it on <html> is shadowed and the 16px corner stays.
-  assert.equal(frame.declaration('--dsh-windows-content-radius')?.value, '0px')
+  assert.equal(frame.declaration('--dsh-windows-content-radius')?.value, '16px')
+  assert.ok(wedge, 'the 16px concave corner wedge is missing')
+  assert.equal(wedge.declaration('pointer-events')?.value, 'none')
+  assert.match(wedge.declaration('background')?.value ?? '', /radial-gradient\([\s\S]*var\(--dsw-specific-sidebar-fill\)/)
 })
 
-test('windows dark caption keeps a third surface above the sidebar', () => {
-  const caption = ruleQuery.find(
+test('windows dark titlebar, native overlay, and sidebar share one unified surface', () => {
+  const unified = ruleQuery.find(
     (rule) =>
-      rule.selector.includes('html[data-windows-titlebar]') &&
-      rule.selector.includes('body[data-ds-dark-theme]') &&
-      rule.declaration('--dsw-specific-sidebar-fill')?.value === '#1f3034' &&
-      rule.declaration('--dsw-specific-sidebar-fill')?.important,
-  )
-  const sidebar = ruleQuery.find(
-    (rule) =>
-      rule.selector.includes('html[data-windows-titlebar]') &&
-      rule.selector.includes('body[data-ds-dark-theme]') &&
-      rule.selector.includes('#root') &&
+      rule.selector === 'html[data-windows-titlebar] body[data-ds-dark-theme]' &&
       rule.declaration('--dsw-specific-sidebar-fill')?.value === '#303444' &&
       rule.declaration('--dsw-specific-sidebar-fill')?.important,
   )
-  // 0.2.2 moved the panel nav under the sidebar scroller; painting a surface on
-  // its parent cuts a hard rectangle under the new-session row.
+  const splitRoot = ruleQuery.find(
+    (rule) =>
+      rule.selector.includes('html[data-windows-titlebar]') &&
+      rule.selector.includes('body[data-ds-dark-theme]') &&
+      rule.selector.includes('#root') &&
+      rule.declaration('--dsw-specific-sidebar-fill'),
+  )
   const scrollerSurface = ruleQuery.find(
     (rule) => rule.selector.includes('div:has(> nav[aria-label])') && rule.declaration('background-color')?.value !== 'transparent',
   )
 
-  assert.ok(caption, 'the dark Windows caption token is missing')
-  assert.ok(sidebar, 'the dark Windows sidebar surface is missing')
+  assert.ok(unified, 'the unified dark Windows sidebar/caption token is missing')
+  assert.equal(splitRoot, undefined, 'dark Windows #root must not diverge from body titlebar overlay')
   assert.equal(scrollerSurface, undefined, 'the skin must not paint the sidebar scroller')
 })
 
-test('windows light caption uses the canvas mint while the app keeps its cream surfaces', () => {
-  const caption = ruleQuery.find(
+test('windows light titlebar, native overlay, and sidebar share one unified cream surface', () => {
+  const unified = ruleQuery.find(
     (rule) =>
-      rule.selector.includes('html[data-windows-titlebar]') &&
-      rule.selector.includes('body:not([data-ds-dark-theme])') &&
-      rule.declaration('--dsw-specific-sidebar-fill')?.value === '#e7efe5' &&
+      rule.selector === 'html[data-windows-titlebar] body:not([data-ds-dark-theme])' &&
+      rule.declaration('--dsw-specific-sidebar-fill')?.value === '#f5f2e6' &&
       rule.declaration('--dsw-specific-sidebar-fill')?.important,
   )
-  const appRoot = ruleQuery.find(
+  const splitRoot = ruleQuery.find(
     (rule) =>
       rule.selector.includes('html[data-windows-titlebar]') &&
       rule.selector.includes('body:not([data-ds-dark-theme])') &&
       rule.selector.includes('#root') &&
-      rule.declaration('--dsw-specific-sidebar-fill')?.value === 'rgba(250, 248, 243, 0.82)' &&
-      rule.declaration('--dsw-specific-sidebar-fill')?.important,
+      rule.declaration('--dsw-specific-sidebar-fill'),
   )
   const scrollerSurface = ruleQuery.find(
     (rule) => rule.selector.includes('div:has(> nav[aria-label])') && rule.declaration('background-color')?.value !== 'transparent',
   )
 
-  assert.ok(caption, 'the light Windows caption token is missing')
-  assert.ok(appRoot, 'the app root does not restore the cream sidebar token')
+  assert.ok(unified, 'the unified light Windows sidebar/caption token is missing')
+  assert.equal(splitRoot, undefined, 'light Windows #root must not diverge from body titlebar overlay')
   assert.equal(scrollerSurface, undefined, 'the skin must not paint the sidebar scroller')
 })
 
@@ -878,4 +873,34 @@ test('searchable menus and dialog listboxes avoid inner frames and searchbox foc
 
   const sendBtn = ruleQuery.find((rule) => rule.selector.includes('[data-composer-card] :is(button, [role="button"])'))
   assert.ok(sendBtn?.selector.includes(':not([data-menu-material] *)'), 'composer 3D button must exclude MenuSurface overlays')
+})
+
+test('appearance presets and slider share positive 0..100% intensity and preview mirrors canvas decor', () => {
+  assert.match(appearanceTab, /APPEARANCE_INTENSITY_PRESETS/)
+  assert.match(appearanceTab, /min=\{0\}/)
+  assert.match(appearanceTab, /max=\{100\}/)
+  assert.match(appearanceTab, /veilToIntensity/)
+  assert.match(appearanceTab, /intensityToVeil/)
+
+  const lightPreview = ruleQuery.find((rule) => rule.selector === 'html[data-dsh-animal-island-skin] .animal-island-appearance__preview')
+  const darkPreview = ruleQuery.find(
+    (rule) => rule.selector === 'html[data-dsh-animal-island-skin] body[data-ds-dark-theme] .animal-island-appearance__preview',
+  )
+  assert.match(lightPreview?.declaration('background-image')?.value ?? '', /var\(--animal-decor-horizon/)
+  assert.match(lightPreview?.declaration('background-image')?.value ?? '', /var\(--animal-decor-leaves/)
+  assert.match(darkPreview?.declaration('background-image')?.value ?? '', /var\(--animal-decor-night-horizon/)
+  assert.match(darkPreview?.declaration('background-image')?.value ?? '', /var\(--animal-decor-night-glow/)
+
+  // Preview sheet must stay 1:1 with the live dark canvas veil curve and two-layer stack.
+  const darkBody = ruleQuery.find((rule) => rule.selector === 'html[data-dsh-animal-island-skin] body[data-ds-dark-theme]')
+  const darkSheet = ruleQuery.find(
+    (rule) => rule.selector === 'html[data-dsh-animal-island-skin] body[data-ds-dark-theme] .animal-island-appearance__preview-sheet',
+  )
+  const liveDarkBg = darkBody?.declaration('--dsw-alias-bg-base')?.value ?? ''
+  const previewDarkBg = (darkSheet?.declaration('background-color')?.value ?? '').replace(
+    'var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4))',
+    'var(--animal-canvas-veil, 0.4)',
+  )
+  assert.equal(previewDarkBg, liveDarkBg, 'dark preview sheet must match live dark --dsw-alias-bg-base formula 1:1')
+  assert.match(darkSheet?.declaration('background-image')?.value ?? '', /linear-gradient\(/, 'dark preview sheet must mirror the two-layer composite')
 })

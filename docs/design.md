@@ -80,7 +80,7 @@
 ### 外观设置与 Windows 外壳
 
 - **外观面板（`settings.section`）**：控制 `--animal-canvas-veil`（纸白 `0.52` / 均衡 `0.40` / 海岛 `0.28`，滑杆 `0.15–0.60`；开启系统高对比 `prefers-contrast: more` 时强制 `0.52`）。同时提供浅色 Diff 语法配色（暖色 / DSH 原生）、插画装饰开关（`data-animal-decor`）、纸纹开关（`data-animal-grain`）与界面字体开关（`data-animal-font`，通过独立的 `dsh-theme-animal-island-ui:appearance` token 层切换拉丁字体，不改字号与代码字体）。所有偏好保存在本机 `localStorage`。
-- **Windows 桌面外壳适配**：Windows 下 DSH 的 `AppFrame` 默认涂满不透明 `sidebar-fill` 并带 `16px` 内容左上圆角。主题在 `html[data-windows-titlebar]` 下将 frame 清为透明、在 frame 元素上将 `--dsh-windows-content-radius` 设为 `0px`，并通过 `body`（上报给原生 `titleBarOverlay`）、`#root` 与侧栏根节点维持「标题栏 / 侧栏 / 画布」三层表面区分（详见 [web-vs-desktop.md](web-vs-desktop.md)）。
+- **Windows 桌面外壳适配**：Windows 下 DSH 的 `AppFrame` 默认涂满不透明 `sidebar-fill` 并带 `16px` 内容左上圆角。主题在 `html[data-windows-titlebar]` 下将 frame 清为透明以透出画布插画，保留 `16px` 内容左上圆角并用 `::after` 补齐凹角外缘；亮暗模式下都在 `body` 上统一设置不透明 `--dsw-specific-sidebar-fill`（暗 `#303444` / 亮 `#f5f2e6`），让顶栏、右上角原生三按钮与侧栏形成无缝 L 型一体外壳（详见 [web-vs-desktop.md](web-vs-desktop.md)）。
 
 ## 样式边界
 

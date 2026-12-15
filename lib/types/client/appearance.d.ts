@@ -48,6 +48,12 @@ export declare const APPEARANCE_PRESETS: {
     readonly balanced: 0.4;
     readonly island: 0.28;
 };
+/** UI-facing island atmosphere intensity (left=paper 20%, middle=balanced 50%, right=island 80%). */
+export declare const APPEARANCE_INTENSITY_PRESETS: {
+    readonly paper: 20;
+    readonly balanced: 50;
+    readonly island: 80;
+};
 export declare const APPEARANCE_DEFAULTS: {
     readonly preset: "balanced";
     readonly veil: 0.4;
@@ -58,6 +64,10 @@ export declare const APPEARANCE_DEFAULTS: {
     readonly min: 0.15;
     readonly max: 0.6;
 };
+/** Map internal veil alpha (`0.60..0.15`) to positive UI island intensity (`0..100`). */
+export declare function veilToIntensity(veil: number): number;
+/** Map positive UI island intensity (`0..100`) to internal veil alpha (`0.60..0.15`). */
+export declare function intensityToVeil(intensity: number): number;
 /** Create the appearance store owned by one installed skin root. */
 export declare function createAppearanceStore(root: HTMLElement, fontLayer?: AppearanceFontLayer): AppearanceStore;
 export {};

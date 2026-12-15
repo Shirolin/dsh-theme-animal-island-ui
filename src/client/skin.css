@@ -79,17 +79,30 @@ html[data-dsh-animal-island-skin] body {
 
 /* Windows parity block — the only platform branch in the theme. DSH's Windows
    shell paints the outer AppFrame with --dsw-specific-sidebar-fill and gives the
-   content column a 16px top-left radius; macOS/web do neither. Clear the shell
-   back to the canvas and flatten that shell-only corner so the themed surface is
-   continuous. DSH declares the token on .frame itself
-   ([data-windows-titlebar] .frame { --dsh-windows-content-radius: 16px }), so a
-   value on <html> is shadowed; it has to be set on the frame element.
-   Workaround for deepseek-harness discussion #9490.
-   The 40px caption strip is a native titleBarOverlay managed by the Desktop host
-   over the windowsAppearance IPC; CSS cannot retheme it. */
+   content column a 16px top-left radius; macOS/web do neither. Keep the frame
+   transparent so body artwork shows through the translucent content veil, retain
+   the 16px top-left content radius, and fill only the 16px concave outer wedge
+   via ::after so the unified L-shaped titlebar+sidebar frame wraps cleanly
+   around the curve. Workaround for deepseek-harness discussion #9490. */
 html[data-windows-titlebar] #root > div > div {
-  --dsh-windows-content-radius: 0px;
+  --dsh-windows-content-radius: 16px;
   background: transparent !important;
+}
+
+html[data-windows-titlebar] #root > div > div::after {
+  content: "";
+  position: absolute;
+  top: var(--dsh-windows-titlebar-height, 0px);
+  left: var(--dsh-windows-sidebar-width, 0px);
+  width: var(--dsh-windows-content-radius, 16px);
+  height: var(--dsh-windows-content-radius, 16px);
+  background: radial-gradient(
+    circle var(--dsh-windows-content-radius, 16px) at 100% 100%,
+    transparent calc(var(--dsh-windows-content-radius, 16px) - 0.5px),
+    var(--dsw-specific-sidebar-fill) var(--dsh-windows-content-radius, 16px)
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 
 html[data-dsh-animal-island-skin] body[data-ds-dark-theme] {
@@ -107,9 +120,10 @@ html[data-dsh-animal-island-skin] body[data-ds-dark-theme] {
   --animal-shadow-input: #18130f;
   --animal-shadow-soft: rgba(8, 6, 4, 0.28);
   --animal-shadow-card: rgba(8, 6, 4, 0.42);
-  /* Dark paper also follows the slider; 0.40 still lands on the old 0.84 so the
-     default look is unchanged, while "island" lets more of the night canvas in. */
-  --dsw-alias-bg-base: rgba(41, 35, 28, clamp(0.55, calc(0.84 + (var(--animal-canvas-veil, 0.4) - 0.4) * 0.8), 0.96)) !important;
+  /* Dark paper follows the slider with the exact same curve mirrored by the
+     appearance preview sheet so preview and live canvas stay 1:1 across
+     0%..100% island intensity while keeping high night-mode readability. */
+  --dsw-alias-bg-base: rgba(41, 35, 28, clamp(0.32, calc(0.66 + (var(--animal-canvas-veil, 0.4) - 0.4) * 1.15), 0.92)) !important;
   --dsw-specific-sidebar-fill: rgba(48, 52, 68, 0.9) !important;
   color: var(--animal-body);
   background-color: #14242a;
@@ -152,6 +166,8 @@ html[data-dsh-animal-island-skin]:root body {
   --dsw-alias-card-fill: var(--dsw-alias-bg-layer-2);
   --dsw-alias-card-fill-hover: var(--dsw-alias-bg-layer-3);
   --dsw-alias-card-tile-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 75%, transparent);
+  --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l2);
   --dsw-alias-appearance-selected-border: var(--dsw-alias-state-business-primary);
   --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-layer-2));
   --dsw-alias-border-selected: var(--dsw-alias-state-business-primary);
@@ -195,8 +211,10 @@ html[data-dsh-animal-island-skin]:root body[data-ds-dark-theme] {
   --dsw-alias-card-fill: var(--dsw-alias-bg-layer-1);
   --dsw-alias-card-fill-hover: var(--dsw-alias-button-floating-hover);
   --dsw-alias-card-tile-fill: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent);
-  --dsw-alias-appearance-selected-border: var(--dsw-alias-state-business-primary);
-  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-1));
+  --dsw-alias-settings-card-fill: #322b22;
+  --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l2);
+  --dsw-alias-appearance-selected-border: color-mix(in srgb, var(--dsw-alias-state-business-primary) 65%, #e8d5bc);
+  --dsw-alias-appearance-selected-fill: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, #473d31);
   --dsw-alias-border-selected: var(--dsw-alias-state-business-primary);
   --dsw-specific-guide-hero: #6b5a46;
   --dsw-specific-file-upload-track: color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
@@ -244,33 +262,18 @@ html[data-dsh-animal-island-skin][data-animal-font="system"] {
   --animal-font-family: var(--animal-system-font-family);
 }
 
-/* The native Windows caption and the app surfaces both read
-   --dsw-specific-sidebar-fill. The caption colour has to stay on <body> because
-   the desktop host reports it over the windowsAppearance IPC, so the sidebar
-   surface is restored inside #root. DSH 0.2.2 moved the panel nav under the
-   sidebar's scroll area, so keying the sidebar off `nav[aria-label]` now paints
-   only that inner scroller (a hard rectangle under the new-session row) and
-   leaves the new bottom scroll fade on the caption colour (a second rectangle
-   above the account row). #root keeps every sidebar consumer — column, root and
-   fade — on one token; neither branch changes sidebar geometry. */
+/* DSH 0.3.0 paints the Windows titlebar strip via AppFrame::before (inside
+   #root) while the native Electron titleBarOverlay reads --dsw-specific-sidebar-fill
+   from <body> over the windowsAppearance IPC. Keeping one opaque token on <body>
+   (with no #root override) makes the titlebar, native window controls, left
+   sidebar, scroll fade, and 16px corner wedge share one seamless L-shaped frame
+   in both dark and light modes. */
 html[data-windows-titlebar] body[data-ds-dark-theme] {
-  --dsw-specific-sidebar-fill: #1f3034 !important;
-}
-
-html[data-windows-titlebar] body[data-ds-dark-theme] #root {
   --dsw-specific-sidebar-fill: #303444 !important;
 }
 
-/* In light mode the Windows overlay also reads sidebar-fill. A translucent
-   cream leaves the canvas visible on the left but composites the native
-   controls area to cream, so make the caption token the canvas mint and restore
-   the app's cream token inside #root. */
 html[data-windows-titlebar] body:not([data-ds-dark-theme]) {
-  --dsw-specific-sidebar-fill: #e7efe5 !important;
-}
-
-html[data-windows-titlebar] body:not([data-ds-dark-theme]) #root {
-  --dsw-specific-sidebar-fill: rgba(250, 248, 243, 0.82) !important;
+  --dsw-specific-sidebar-fill: #f5f2e6 !important;
 }
 
 /* The split open-target control uses DSH's faint border-l4 for both its outer
@@ -2076,21 +2079,29 @@ html[data-dsh-animal-island-skin] .animal-island-appearance__preview {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: 124px;
+  height: 142px;
   border: 2px solid var(--animal-border);
   border-radius: 16px;
   background-color: #8fcaa5;
   background-image:
+    var(--animal-decor-horizon, none), var(--animal-decor-leaves, none), var(--animal-decor-wave, none),
     radial-gradient(circle, rgba(74, 126, 83, 0.24) 1.25px, transparent 1.4px), radial-gradient(circle, rgba(245, 250, 222, 0.22) 0.85px, transparent 1px),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px);
   background-position:
+    center bottom,
+    0 0,
+    left bottom,
     0 0,
     8px 8px,
     0 0;
   background-size:
+    100% 78px,
+    260px 260px,
+    160px 64px,
     30px 30px,
     15px 15px,
     auto;
+  background-repeat: no-repeat, repeat, no-repeat, repeat, repeat, repeat;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
@@ -2099,9 +2110,9 @@ html[data-dsh-animal-island-skin] .animal-island-appearance__preview-sheet {
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 16px 20px;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 16px;
   /* The real centre column stacks TWO bg-base layers (layout centreCol + the
      conversation root), so a single sheet here would read greener than the app.
      Colour + one gradient layer reproduce that 1-(1-v)^2 composite. */
@@ -2113,14 +2124,56 @@ html[data-dsh-animal-island-skin] .animal-island-appearance__preview-sheet {
   color: var(--animal-ink);
 }
 
-html[data-dsh-animal-island-skin] .animal-island-appearance__preview-sheet strong {
-  font-size: 15px;
-  font-weight: 900;
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-bubble {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 1px solid var(--animal-border);
+  border-radius: 12px 12px 12px 4px;
+  background: var(--dsw-specific-user-bubble);
+  color: var(--animal-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-html[data-dsh-animal-island-skin] .animal-island-appearance__preview-sheet span {
-  color: var(--animal-body);
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 88%;
+}
+
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-reply strong {
   font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-reply span {
+  color: var(--animal-body);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px 5px 12px;
+  border: 1.5px solid var(--animal-border);
+  border-radius: 999px;
+  background: var(--animal-cream);
+  color: var(--animal-muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+html[data-dsh-animal-island-skin] .animal-island-appearance__preview-send {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--animal-mint);
 }
 
 html[data-dsh-animal-island-skin] .animal-island-appearance__preview-tag {
@@ -2139,25 +2192,34 @@ html[data-dsh-animal-island-skin] .animal-island-appearance__preview-tag {
 html[data-dsh-animal-island-skin] body[data-ds-dark-theme] .animal-island-appearance__preview {
   background-color: #14242a;
   background-image:
-    radial-gradient(circle at 78% 14%, rgba(255, 238, 190, 0.16) 0 80px, rgba(255, 238, 190, 0.06) 130px, transparent 210px),
-    radial-gradient(circle, rgba(255, 248, 220, 0.45) 1px, transparent 1.5px), radial-gradient(circle, rgba(160, 230, 220, 0.3) 0.8px, transparent 1.2px);
+    var(--animal-decor-night-leaves, none), var(--animal-decor-night-glow, none), var(--animal-decor-night-horizon, none),
+    radial-gradient(circle, rgba(255, 248, 220, 0.55) 1px, transparent 1.5px), radial-gradient(circle, rgba(160, 230, 220, 0.36) 0.85px, transparent 1.3px),
+    repeating-linear-gradient(135deg, rgba(134, 200, 179, 0.035) 0 2px, transparent 2px 9px);
   background-position:
-    center top,
     0 0,
-    44px 62px;
+    center top,
+    center bottom,
+    0 0,
+    36px 46px,
+    0 0;
   background-size:
+    260px 260px,
     100% 100%,
-    96px 96px,
-    148px 148px;
+    100% 82px,
+    72px 72px,
+    112px 112px,
+    auto;
+  background-repeat: repeat, no-repeat, no-repeat, repeat, repeat, repeat;
+  box-shadow: inset 0 0 0 1px rgba(247, 231, 199, 0.12);
 }
 
 html[data-dsh-animal-island-skin] body[data-ds-dark-theme] .animal-island-appearance__preview-sheet {
-  /* Mirror the dark `--dsw-alias-bg-base` curve below so the swatch never lies;
-     two layers match the real centre column's double bg-base stack. */
-  background-color: rgba(41, 35, 28, clamp(0.55, calc(0.84 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 0.8), 0.96));
+  /* Exact two-layer composite matching the live dark `--dsw-alias-bg-base` curve
+     above (centreCol + conversation root) so the preview never lies. */
+  background-color: rgba(41, 35, 28, clamp(0.32, calc(0.66 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 1.15), 0.92));
   background-image: linear-gradient(
-    rgba(41, 35, 28, clamp(0.55, calc(0.84 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 0.8), 0.96)),
-    rgba(41, 35, 28, clamp(0.55, calc(0.84 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 0.8), 0.96))
+    rgba(41, 35, 28, clamp(0.32, calc(0.66 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 1.15), 0.92)),
+    rgba(41, 35, 28, clamp(0.32, calc(0.66 + (var(--animal-appearance-draft, var(--animal-canvas-veil, 0.4)) - 0.4) * 1.15), 0.92))
   );
 }
 

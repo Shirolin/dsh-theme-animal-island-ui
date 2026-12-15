@@ -56,6 +56,13 @@ export const APPEARANCE_PRESETS = {
   island: 0.28,
 } as const
 
+/** UI-facing island atmosphere intensity (left=paper 20%, middle=balanced 50%, right=island 80%). */
+export const APPEARANCE_INTENSITY_PRESETS = {
+  paper: 20,
+  balanced: 50,
+  island: 80,
+} as const
+
 export const APPEARANCE_DEFAULTS = {
   preset: 'balanced',
   veil: APPEARANCE_PRESETS.balanced,
@@ -66,6 +73,42 @@ export const APPEARANCE_DEFAULTS = {
   min: 0.15,
   max: 0.6,
 } as const
+
+const INTENSITY_STOPS: readonly (readonly [intensity: number, veil: number])[] = [
+  [0, APPEARANCE_DEFAULTS.max],
+  [APPEARANCE_INTENSITY_PRESETS.paper, APPEARANCE_PRESETS.paper],
+  [APPEARANCE_INTENSITY_PRESETS.balanced, APPEARANCE_PRESETS.balanced],
+  [APPEARANCE_INTENSITY_PRESETS.island, APPEARANCE_PRESETS.island],
+  [100, APPEARANCE_DEFAULTS.min],
+]
+
+/** Map internal veil alpha (`0.60..0.15`) to positive UI island intensity (`0..100`). */
+export function veilToIntensity(veil: number): number {
+  const clamped = Math.min(APPEARANCE_DEFAULTS.max, Math.max(APPEARANCE_DEFAULTS.min, veil))
+  for (let i = 0; i < INTENSITY_STOPS.length - 1; i++) {
+    const [intensity0, veil0] = INTENSITY_STOPS[i]
+    const [intensity1, veil1] = INTENSITY_STOPS[i + 1]
+    if (clamped >= veil1) {
+      const t = (veil0 - clamped) / (veil0 - veil1)
+      return Math.round(intensity0 + t * (intensity1 - intensity0))
+    }
+  }
+  return 100
+}
+
+/** Map positive UI island intensity (`0..100`) to internal veil alpha (`0.60..0.15`). */
+export function intensityToVeil(intensity: number): number {
+  const clamped = Math.min(100, Math.max(0, intensity))
+  for (let i = 0; i < INTENSITY_STOPS.length - 1; i++) {
+    const [intensity0, veil0] = INTENSITY_STOPS[i]
+    const [intensity1, veil1] = INTENSITY_STOPS[i + 1]
+    if (clamped <= intensity1) {
+      const t = (clamped - intensity0) / (intensity1 - intensity0)
+      return Math.round((veil0 - t * (veil0 - veil1)) * 100) / 100
+    }
+  }
+  return APPEARANCE_DEFAULTS.min
+}
 
 const DEFAULT_STATE: AppearanceState = {
   preset: APPEARANCE_DEFAULTS.preset,

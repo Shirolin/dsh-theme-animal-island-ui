@@ -65,9 +65,9 @@ Slot 仅用于公开组件注入；`data-slot` 仅在测试断言中用于定位
 | `[data-dsh-boot-spinner]` | 启动进度章：通过 `[data-dsh-boot]:has([data-dsh-boot-spinner])` 启用渡岛船票纸卡；进度弧读取 `--dsh-boot-arc` | 启动失败时该节点被移除，纸卡条件随之失配，自动退回官方错误页 |
 | `--dsl-code-block-*` | 代码块圆角、底色与 Banner 变量 —— 皮肤**只读不写**，避免顶掉文档预览的 `0px` / `transparent` 平面设置 | DSH 为代码块预留的样式变量 |
 | `body[data-ds-dark-theme]` | 深色模式分支选择器 | `ThemePresenter` 写出的主题状态属性 |
-| `[data-windows-titlebar]` | Windows 桌面端外壳标记：将 `AppFrame` 上的不透明 `sidebar-fill` 清为透明，露出底层画布 | Electron 外壳写入的平台属性（见 [#9490](https://github.com/deepseek-ai/deepseek-harness/discussions/9490)） |
-| `#root` | Windows 标题栏三层表面：`body` 的 `sidebar-fill` 只供原生标题栏与窗口按钮区读取，`#root` 再把侧栏列、侧栏根与会话列表渐隐层统一到侧栏底色 | `#root` 为根容器；0.2.2 把面板 `nav` 移到侧栏滚动区内部，不再能用 `nav[aria-label]` 定位侧栏根，因此只在 `#root` 上恢复 token，不直接给滚动区画底色 |
-| `--dsh-windows-content-radius` | Windows 内容列左上角圆角：在 **frame 元素**上设为 `0px`，与 Web 端直角对齐 | Layout 插件公开变量；必须写在 `.frame` 元素上才能覆盖其自身声明 |
+| `[data-windows-titlebar]` | Windows 桌面端外壳标记：将 `AppFrame` 上的不透明 `sidebar-fill` 清为透明、保留 `16px` 内容列左上圆角并用 `::after` 补齐凹角外缘，同时统一顶栏、原生按钮与侧栏为同一实色 | Electron 外壳写入的平台属性（见 [#9490](https://github.com/deepseek-ai/deepseek-harness/discussions/9490)） |
+| `#root` | Windows 外壳结构定位：仅通过 `html[data-windows-titlebar] #root > div > div` 定位唯一 `AppFrame`（不再与 `body` 拆分 `sidebar-fill`） | `#root` 为根容器；`0.3.0` 的顶栏 `AppFrame::before` 位于 `#root` 内，与 `body` 共用同一 `--dsw-specific-sidebar-fill` 避免顶栏与右上角三按钮分色 |
+| `--dsh-windows-content-radius` | Windows 内容列左上角圆角：在 **frame 元素**上保持 `16px`，并由 `::after` 凹角填充与统一 L 型外壳无缝衔接 | Layout 插件公开变量 |
 | `--dsw-menu-surface-fill` | 桌面端新版菜单材质底色别名：映射到不透明的 `--dsw-specific-menu`，防止透出下方焦点环 | 仅在支持该变量的运行时生效，旧版自然忽略 |
 | `[data-menu-material]` | DSH 弹出菜单壳层标记：保持内部 `[role="menu"]` / `[role="listbox"]` 与非对话框内可搜索框（如 `searchbox`）无边框无焦点硬框，兼容 `0.2.x` 分组壳与 `0.3.0` `MenuSurface` / `SearchField` | `MenuSurface` 写出的稳定材质锚点 |
 | `role="alert" / button / checkbox / dialog / group / listbox / menu / menuitem / menuitemradio / option / radio / search / searchbox / switch / treeitem` | 控件、弹层、搜索框与树行的语义锚点；对话框内的 `<pre>`（插件更新日志、预设源码查看）与 `[role="dialog"] [role="listbox"]` 滚轮列保持原生布局与颜色，不套深色代码岛排版或外框 | 标准 ARIA 角色 |
